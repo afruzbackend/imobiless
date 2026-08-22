@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Email tasdiqlash — iMobile{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <h1>Emailni tasdiqlang</h1>
+  <p class="sub"><b>{{ email }}</b> manziliga 6 xonali kod yubordik.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include 'accounts/_field.html' %}
+    <button class="btn btn-primary btn-block" type="submit">Tasdiqlash</button>
+  </form>
+  <form method="post" style="margin-top:10px">
+    {% csrf_token %}
+    <button class="btn btn-ghost btn-block" type="submit" name="resend" value="1">Kodni qayta yuborish</button>
+  </form>
+</div>
+{% endblock %}

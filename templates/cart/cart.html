@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Savat — iMobile{% endblock %}
+{% block content %}
+<h1 style="margin:20px 0">Savat</h1>
+
+{% if cart|length %}
+<div class="layout" style="grid-template-columns:1fr 320px">
+  <div>
+    {% for row in cart %}
+    <div class="cart-row">
+      <a href="{{ row.product.get_absolute_url }}">
+        <img src="{{ row.product.display_image }}" alt="{{ row.product.title }}"
+             onerror="this.onerror=null;this.src='{{ row.product.category.placeholder_image }}'">
+      </a>
+      <div>
+        <a href="{{ row.product.get_absolute_url }}" style="font-weight:600;color:var(--text)">{{ row.product.title }}</a>
+        <div class="muted" style="font-size:13px">{{ row.product.category.name }}</div>
+        <div style="font-weight:700;margin-top:4px">{{ row.price|floatformat:0|intcomma }} so'm</div>
+      </div>
+      <form action="{% url 'cart:add' row.product.id %}" method="post" class="qty">
+        {% csrf_token %}
+        <input type="hidden" name="replace" value="1">
+        <button type="button" onclick="changeQty(this,-1)">−</button>
+        <input type="text" name="qty" value="{{ row.qty }}" readonly>
+        <button type="button" onclick="changeQty(this,1)">+</button>
+      </form>
+      <form action="{% url 'cart:remove' row.product.id %}" method="post">
+        {% csrf_token %}
+        <button class="icon-btn" title="O'chirish" aria-label="O'chirish"><svg class="ic"><use href="#i-trash"></use></svg></button>
+      </form>
+    </div>
+    {% endfor %}
+
+    <form action="{% url 'cart:clear' %}" method="post" style="margin-top:14px">
+      {% csrf_token %}
+      <button class="btn btn-ghost btn-sm">Savatni tozalash</button>
+    </form>
+  </div>
+
+  <aside class="cart-summary">
+    <h3 style="margin-top:0">Buyurtma</h3>
+    <div class="summary-line"><span>Mahsulotlar ({{ cart|length }})</span><span>{{ cart.original_total|floatformat:0|intcomma }} so'm</span></div>
+    {% if cart.savings %}<div class="summary-line" style="color:var(--success)"><span>Chegirma</span><span>−{{ cart.savings|floatformat:0|intcomma }} so'm</span></div>{% endif %}
+    {% if request.session.coupon_code %}
+    <div class="coupon-ok">
+      <span><svg class="ic"><use href="#i-check"></use></svg> Kupon: <b>{{ request.session.coupon_code }}</b> (−{{ request.session.coupon_percent }}%)</span>
+      <a href="{% url 'orders:coupon_apply' %}" onclick="event.preventDefault();fetch(this.href,{method:'POST',headers:{'X-CSRFToken':document.cookie.match(/csrftoken=([^;]+)/)?.[1],'X-Requested-With':'XMLHttpRequest'},body:new FormData()}).then(()=>location.reload())" style="color:var(--danger);font-size:13px">× O'chirish</a>
+    </div>
+    <div class="summary-line" style="color:var(--success)"><span>Kupon (−{{ request.session.coupon_percent }}%)</span><span>−{% widthratio cart.total request.session.coupon_percent 100 as coupon_off %}{{ coupon_off|floatformat:0|intcomma }} so'm</span></div>
+    <div class="summary-line total"><span>Jami</span><span>{{ cart.total|add:"-"|add:coupon_off|default:cart.total|floatformat:0|intcomma }} so'm</span></div>
+    {% else %}
+    <div class="summary-line total"><span>Jami</span><span>{{ cart.total|floatformat:0|intcomma }} so'm</span></div>
+    <form class="coupon-form coupon-row" method="post" action="{% url 'orders:coupon_apply' %}">
+      {% csrf_token %}
+      <input type="text" name="code" placeholder="Kupon kodi" autocomplete="off" required>
+      <button type="submit">Qo'llash</button>
+    </form>
+    <p class="muted" style="font-size:12px;margin:4px 2px">Sinov uchun: <b>SL2026</b>, <b>YANGI</b></p>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+      <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-block" style="margin-top:14px">Rasmiylashtirish</a>
+    {% else %}
+      <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}" class="btn btn-primary btn-block" style="margin-top:14px">Kirish va sotib olish</a>
+      <p class="muted" style="font-size:13px;text-align:center;margin-top:8px">Xarid uchun ro'yxatdan o'ting</p>
+    {% endif %}
+  </aside>
+</div>
+{% else %}
+<div class="empty"><div class="ic-wrap"><svg class="ic ic-empty"><use href="#i-cart"></use></svg></div><p>Savat bo'sh.</p>
+  <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">Xaridni boshlash</a></div>
+{% endif %}
+{% endblock %}

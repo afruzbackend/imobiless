@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}To'lov — iMobile{% endblock %}
+{% block content %}
+<div class="container" style="max-width:640px;margin:40px auto">
+  <div style="text-align:center;margin-bottom:30px">
+    <p class="muted" style="letter-spacing:.1em;text-transform:uppercase;font-size:12px;margin:0 0 8px">Buyurtma #{{ order.id }}</p>
+    <h1 style="font-size:clamp(30px,4vw,42px);margin:0 0 8px;letter-spacing:-0.02em">To'lov</h1>
+    <p style="font-size:22px;color:var(--brand-gold);font-weight:700">{{ order.total|floatformat:0|intcomma }} so'm</p>
+  </div>
+
+  <form method="post" id="payForm">
+    {% csrf_token %}
+
+    <div class="pay-methods">
+      <label>
+        <input type="radio" name="payment_method" value="card" checked onchange="document.getElementById('cardBlock').style.display='block'">
+        <svg class="ic"><use href="#i-card"></use></svg> Karta orqali
+      </label>
+      <label>
+        <input type="radio" name="payment_method" value="cash" onchange="document.getElementById('cardBlock').style.display='none'">
+        <svg class="ic"><use href="#i-cash"></use></svg> Naqd (do'konda)
+      </label>
+    </div>
+
+    <div id="cardBlock" style="margin-top:24px">
+      {% if cards %}
+      {% for c in cards %}
+      <div class="pay-card">
+        <div class="pay-card-top">
+          <span class="pay-card-type">{{ c.get_card_type_display }}</span>
+          <span class="pay-card-label">{{ c.label }}</span>
+        </div>
+        <div class="pay-card-number" onclick="navigator.clipboard.writeText('{{ c.number|cut:' ' }}').then(()=>window.toast&&window.toast('✓ Karta raqami nusxa olindi','ok'))">
+          {{ c.number }}
+          <span class="pay-copy"><svg class="ic"><use href="#i-copy"></use></svg> Nusxa olish</span>
+        </div>
+        <div class="pay-card-bottom">
+          <div>
+            <div class="pay-card-holder">{{ c.holder }}</div>
+            <a href="tel:{{ c.phone }}" class="pay-card-phone"><svg class="ic"><use href="#i-phone"></use></svg> {{ c.phone }}</a>
+          </div>
+          <a href="https://t.me/{{ store.telegram|slice:'13:' }}" target="_blank" class="btn btn-gold btn-sm">Telegram</a>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="alert warning">Karta ma'lumotlari sozlanmagan. Admin bilan bog'laning.</div>
+      {% endif %}
+
+      <div class="pay-instructions">
+        <h4><svg class="ic"><use href="#i-list"></use></svg> To'lov qanday amalga oshiriladi:</h4>
+        <ol>
+          <li>Yuqoridagi karta raqamiga <b>{{ order.total|floatformat:0|intcomma }} so'm</b> o'tkazma qiling</li>
+          <li>Chek (screenshot) oling</li>
+          <li>Chekni Telegram orqali yuboring: <a href="{{ store.telegram }}" target="_blank"><b>{{ store.telegram_bot }}</b></a></li>
+          <li>Buyurtma tayyor bo'lishi haqida xabar beramiz</li>
+        </ol>
+        <p class="pay-note"><b><svg class="ic"><use href="#i-info"></use></svg> Muhim:</b> To'lov chekini albatta Telegram orqali bering — buyurtmani tez qayta ishlaymiz.</p>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block btn-lg" type="submit" style="margin-top:30px">
+      Tasdiqlash · {{ order.total|floatformat:0|intcomma }} so'm
+    </button>
+  </form>
+</div>
+{% endblock %}

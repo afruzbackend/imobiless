@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Profil — iMobile{% endblock %}
+{% block content %}
+<div class="auth-wrap" style="max-width:520px">
+  <h1>Profil</h1>
+  <table class="spec">
+    <tr><td>Username</td><td>{{ user.username }}</td></tr>
+    <tr><td>Email</td><td>{{ user.email }} {% if user.email_verified %}<span class="chip ok">tasdiqlangan</span>{% endif %}</td></tr>
+    {% if user.phone %}<tr><td>Telefon</td><td>{{ user.phone }}</td></tr>{% endif %}
+  </table>
+  <div style="display:flex;gap:10px;margin-top:16px">
+    <a href="{% url 'orders:list' %}" class="btn btn-primary">Buyurtmalarim</a>
+    <a href="{% url 'accounts:logout' %}" class="btn btn-outline">Chiqish</a>
+  </div>
+</div>
+{% endblock %}

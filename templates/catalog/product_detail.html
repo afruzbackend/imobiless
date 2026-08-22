@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% load static %}
+{% block title %}{{ product.title }} — iMobile{% endblock %}
+{% block meta_desc %}{{ product.title }} — {{ product.final_price|floatformat:0|intcomma }} so'm. {{ product.category.name }}, iMobile{% endblock %}
+{% block content %}
+
+{# ── Apple uslubidagi mahsulot sub-navigatsiyasi (scrollda yopishadi) ── #}
+<div class="subnav" id="pdSubnav">
+  <div class="container subnav-inner">
+    <span class="subnav-title">{{ product.title }}</span>
+    <nav class="subnav-links">
+      <a href="#pd-top">Umumiy</a>
+      <a href="#pd-specs">Xususiyatlar</a>
+      {% if product.description %}<a href="#pd-about">Tavsif</a>{% endif %}
+      {% if product.attributes.sketchfab_id %}<a href="#pd-3d">3D</a>{% endif %}
+      {% if related %}<a href="#pd-related">O'xshash</a>{% endif %}
+    </nav>
+    <div class="subnav-cta">
+      <span class="subnav-price">{{ product.final_price|floatformat:0|intcomma }} so'm</span>
+      {% if product.in_stock %}
+      <form action="{% url 'cart:add' product.id %}" method="post">
+        {% csrf_token %}<button class="btn btn-primary btn-pill btn-sm" type="submit">Sotib olish</button>
+      </form>
+      {% else %}
+      <span class="chip no">Tugagan</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="breadcrumb">
+    <a href="{% url 'pages:home' %}">Bosh sahifa</a> ›
+    <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a> ›
+    <span>{{ product.title }}</span>
+  </div>
+</div>
+
+<div class="pd" id="pd-top">
+  <div class="gallery">
+    <div class="main{% if not product.primary_image %} thumb-art{% endif %}"
+         onclick="openLightbox(document.getElementById('mainImage').src)">
+      <img id="mainImage" src="{{ product.display_image }}" alt="{{ product.title }}"
+           onerror="this.onerror=null;this.src='{{ product.category.placeholder_image }}';this.parentNode.classList.add('thumb-art')">
+    </div>
+    {% if product.images.count > 1 %}
+    <div class="thumbs">
+      {% for im in product.images.all %}
+        <img src="{{ im.image.url }}" alt="{{ im.alt }}" onclick="setMainImage('{{ im.image.url }}', this)"
+             class="{% if forloop.first %}active{% endif %}">
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="pd-info">
+    <span class="muted">{{ product.category.name }}{% if product.brand %} · {{ product.brand.name }}{% endif %}</span>
+    <h1>{{ product.title }}</h1>
+
+    <div class="pd-chips">
+      {% if product.in_stock %}<span class="chip ok">Sotuvda bor</span>{% else %}<span class="chip no">Tugagan</span>{% endif %}
+      {% if product.installment %}<span class="chip">Nasiyaga bor</span>{% endif %}
+      {% if product.condition %}<span class="chip">{{ product.condition }}</span>{% endif %}
+    </div>
+
+    <div class="price-box">
+      <span class="now">{{ product.final_price|floatformat:0|intcomma }} <span class="som">so'm</span></span>
+      {% if product.has_discount %}
+        <span class="old">{{ product.price|floatformat:0|intcomma }}</span>
+        <span class="chip accent">-{{ product.discount_percent }}%</span>
+      {% endif %}
+    </div>
+
+    <div class="actions">
+      {% if product.in_stock %}
+        <form action="{% url 'cart:add' product.id %}" method="post" style="display:inline">
+          {% csrf_token %}
+          <button class="btn btn-primary btn-pill" type="submit">Savatga qo'shish</button>
+        </form>
+        {% if user.is_authenticated %}
+          <a href="{% url 'orders:checkout' %}" class="btn btn-outline btn-pill"
+             onclick="event.preventDefault();this.closest('.actions').querySelector('form').submit();">Sotib olish</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}" class="btn btn-outline btn-pill">Sotib olish</a>
+        {% endif %}
+      {% endif %}
+
+      {% if product.installment %}
+        {% if user.is_authenticated %}
+          <a href="{% url 'orders:nasiya' product.id %}" class="btn btn-link">Nasiyaga olish ›</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}?next={% url 'orders:nasiya' product.id %}" class="btn btn-link">Nasiyaga olish ›</a>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="pd-mini-actions">
+      {% if user.is_authenticated %}
+      <form method="post" action="{% url 'orders:wishlist_toggle' product.id %}" class="js-wishlist" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-sm heart-btn {% if product.id in wishlist_ids %}on{% endif %}">
+          <svg class="ic"><use href="#i-heart"></use></svg>
+          {% if product.id in wishlist_ids %}Sevimlilarda{% else %}Sevimlilarga{% endif %}
+        </button>
+      </form>
+      {% endif %}
+      <a href="{% url 'orders:compare_add' product.id %}" class="btn btn-ghost btn-sm">
+        <svg class="ic"><use href="#i-compare"></use></svg> Solishtirish</a>
+      <a href="{{ store.telegram_manager }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+        <svg class="ic"><use href="#i-telegram"></use></svg> Menejerga yozish</a>
+      <a href="{{ store.map }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+        <svg class="ic"><use href="#i-pin"></use></svg> Lokatsiya</a>
+    </div>
+
+    <table class="spec" id="pd-specs">
+      {% for label, value in product.spec_rows %}
+        <tr><td>{{ label }}</td><td>{{ value }}</td></tr>
+      {% endfor %}
+      {% if product.color %}<tr><td>Rangi</td><td>{{ product.color }}</td></tr>{% endif %}
+      <tr><td>Karobkasi</td><td>{% if product.box_included %}Bor{% else %}Yo'q{% endif %}</td></tr>
+      {% if product.defects %}<tr><td>Kamchiligi</td><td>{{ product.defects }}</td></tr>{% endif %}
+      {% if product.phone %}<tr><td>Telefon</td><td><a href="tel:{{ product.phone }}">{{ product.phone }}</a></td></tr>{% endif %}
+      {% if product.location %}<tr><td>Lokatsiya</td><td>{{ product.location }}</td></tr>{% endif %}
+    </table>
+
+    {% if product.description %}
+    <p class="pd-about" id="pd-about">{{ product.description|linebreaksbr }}</p>
+    {% endif %}
+
+    {# JSON-LD structured data (Google Shopping) #}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org/",
+      "@type": "Product",
+      "name": "{{ product.title|escapejs }}",
+      "image": ["{{ request.scheme }}://{{ request.get_host }}{{ product.display_image }}"],
+      "description": "{{ product.description|default:product.title|truncatewords:40|escapejs }}",
+      "brand": {"@type": "Brand", "name": "{{ product.brand.name|default:'iMobile'|escapejs }}"},
+      "sku": "{{ product.slug }}",
+      "offers": {
+        "@type": "Offer",
+        "url": "{{ request.scheme }}://{{ request.get_host }}{{ product.get_absolute_url }}",
+        "priceCurrency": "UZS",
+        "price": "{{ product.final_price|floatformat:0 }}",
+        "availability": "https://schema.org/{% if product.in_stock %}InStock{% else %}OutOfStock{% endif %}",
+        "itemCondition": "https://schema.org/{% if product.condition == 'Yangi' %}NewCondition{% else %}UsedCondition{% endif %}"
+      }
+    }
+    </script>
+  </div>
+</div>
+
+{% with sfab_id=product.attributes.sketchfab_id %}
+{% if sfab_id %}
+<section class="section reveal" id="pd-3d">
+  <div class="pd3d">
+    <div class="pd3d-head">
+      <p class="eye">Interaktiv 3D</p>
+      <h2>Har tomondan <span class="gg">aylantirib</span> ko'ring</h2>
+      <p class="muted">Sichqoncha bilan aylantiring, to'liq ekran rejimi ham bor.</p>
+    </div>
+    <div class="pd3d-wrap">
+      {% include '_loader.html' with server_side=1 txt="3D model yuklanmoqda" sub="Biroz kuting :)" %}
+      <iframe title="{{ product.title }} — 3D"
+              src="https://sketchfab.com/models/{{ sfab_id }}/embed?autospin=1&autostart=1&preload=1&ui_theme=dark&ui_hint=0"
+              frameborder="0"
+              allow="autoplay; fullscreen; xr-spatial-tracking"
+              allowfullscreen mozallowfullscreen="true" webkitallowfullscreen="true"
+              execution-while-out-of-viewport execution-while-not-rendered web-share></iframe>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endwith %}
+
+{% if related %}
+<div class="container">
+  <section class="section" id="pd-related">
+    <div class="section-head"><h2>O'xshash mahsulotlar</h2></div>
+    <div class="grid">{% for p in related %}{% include 'catalog/_card.html' %}{% endfor %}</div>
+  </section>
+</div>
+{% endif %}
+
+{% endblock %}

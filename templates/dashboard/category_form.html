@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if creating %}Yangi kategoriya{% else %}{{ category.name }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <h1>{% if creating %}🗂️ Yangi kategoriya{% else %}✏️ {{ category.name }}{% endif %}</h1>
+  <a href="{% url 'dashboard:categories' %}" class="btn btn-outline btn-sm">← Orqaga</a>
+</div>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="dash-form-card">
+    <div class="dash-form-grid">
+      <div class="dash-form-group"><label>Nomi</label>{{ form.name }}</div>
+      <div class="dash-form-group"><label>Slug</label>{{ form.slug }}</div>
+      <div class="dash-form-group"><label>Ikonka (emoji)</label>{{ form.icon }}</div>
+      <div class="dash-form-group"><label>Tartib</label>{{ form.order }}</div>
+      <div class="dash-form-group"><label>Banner rasm</label>{{ form.image }}</div>
+      <div class="dash-check"><label>{{ form.is_active }} Faol</label></div>
+    </div>
+  </div>
+  <div class="dash-form-actions">
+    <button type="submit" class="btn btn-primary">💾 Saqlash</button>
+  </div>
+</form>
+{% endblock %}

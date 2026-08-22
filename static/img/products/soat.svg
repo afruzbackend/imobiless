@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="#8e8e93" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Apple Watch">
+  <g opacity=".95">
+    <rect x="222" y="212" width="156" height="176" rx="42"/>
+    <rect x="242" y="234" width="116" height="132" rx="28" opacity=".45"/>
+    <path d="M248 212l10-96h84l10 96M248 388l10 96h84l10-96"/>
+    <path d="M378 268v40" stroke-width="9"/>
+  </g>
+</svg>

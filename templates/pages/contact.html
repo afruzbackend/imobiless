@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Aloqa — iMobile{% endblock %}
+{% block meta_desc %}iMobile bilan bog'laning — telefon, Telegram, Instagram. Manzil: Toshkent, Buyuk Ipak Yo'li 53 (C1 Ecorn).{% endblock %}
+{% block content %}
+
+<section class="hero" style="padding:90px 24px 60px">
+  <p class="eyebrow">Biz bilan bog'laning</p>
+  <h1>Aloqa <span class="g">markazi</span></h1>
+  <p>Savol bo'lsa qo'ng'iroq qiling, Telegram yoki Instagramda yozing.
+     C1 Ecorn'da bevosita ko'rishishimiz ham mumkin.</p>
+</section>
+
+<div class="container">
+
+  <section class="section reveal">
+    <div class="section-head"><h2>Telefon raqamlar</h2></div>
+    <div class="branches">
+      {% for phone, label in store.phone_labels.items %}
+      <a href="tel:{{ phone }}" class="branch">
+        <span class="city">{{ label }}</span>
+        <h4>{{ phone }}</h4>
+        <p class="addr">{{ store.work_hours }}</p>
+        <span class="map-link">Qo'ng'iroq qilish →</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><h2>Ijtimoiy tarmoqlar</h2></div>
+    <div class="cat-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <a href="{{ store.instagram }}" target="_blank" rel="noopener" class="cat-tile">
+        <svg class="ic"><use href="#i-instagram"></use></svg>
+        <span class="nm">{{ store.instagram_handle }}</span>
+      </a>
+      <a href="{{ store.telegram }}" target="_blank" rel="noopener" class="cat-tile">
+        <svg class="ic"><use href="#i-telegram"></use></svg>
+        <span class="nm">Telegram kanal</span>
+      </a>
+      <a href="{{ store.telegram_manager }}" target="_blank" rel="noopener" class="cat-tile">
+        <svg class="ic"><use href="#i-user"></use></svg>
+        <span class="nm">Menejer bilan aloqa</span>
+      </a>
+      <a href="{{ store.taplink }}" target="_blank" rel="noopener" class="cat-tile">
+        <svg class="ic"><use href="#i-pin"></use></svg>
+        <span class="nm">Barcha havolalar</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section reveal">
+    <div class="section-head"><h2>Manzil</h2></div>
+    <div class="branches">
+      {% for b in store.branches %}
+      <a class="branch" href="{{ b.map }}" target="_blank" rel="noopener">
+        <span class="city">{{ b.city }}</span>
+        <h4>{{ b.name }}</h4>
+        <p class="addr">{{ b.address }}</p>
+        <span class="map-link">Xaritada ochish →</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section">
+    <iframe title="iMobile — C1 Ecorn" width="100%" height="440" style="border:0;border-radius:22px"
+      loading="lazy" src="https://www.google.com/maps?q={{ store.lat }},{{ store.lng }}&z=17&output=embed"></iframe>
+  </section>
+
+</div>
+{% endblock %}

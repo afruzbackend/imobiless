@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="#8e8e93" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="AirPods">
+  <g opacity=".95">
+    <rect x="196" y="300" width="208" height="164" rx="42"/>
+    <path d="M196 372h208" opacity=".45"/>
+    <path d="M244 300v-72a30 30 0 0 1 60 0v72M296 300v-96a30 30 0 0 1 60 0v96" opacity=".9"/>
+    <circle cx="274" cy="182" r="26"/><circle cx="326" cy="158" r="26"/>
+  </g>
+</svg>

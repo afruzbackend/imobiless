@@ -1,0 +1,57 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+{% block title %}Buyurtmalar{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <h1>🛒 Buyurtmalar</h1>
+</div>
+
+<form class="dash-filters" method="get">
+  <input type="text" name="q" value="{{ search }}" placeholder="Ism, telefon, #ID...">
+  <select name="status" onchange="this.form.submit()">
+    <option value="">Barcha holatlar</option>
+    <option value="new" {% if cur_status == 'new' %}selected{% endif %}>Yangi</option>
+    <option value="paid" {% if cur_status == 'paid' %}selected{% endif %}>To'langan</option>
+    <option value="processing" {% if cur_status == 'processing' %}selected{% endif %}>Jarayonda</option>
+    <option value="done" {% if cur_status == 'done' %}selected{% endif %}>Yakunlangan</option>
+    <option value="canceled" {% if cur_status == 'canceled' %}selected{% endif %}>Bekor qilingan</option>
+  </select>
+  <button type="submit" class="btn btn-outline btn-sm">Filtr</button>
+</form>
+
+<div class="dash-table-wrap">
+  <table class="dash-table">
+    <thead><tr><th>#</th><th>Mijoz</th><th>Telefon</th><th>Summa</th><th>To'lov</th><th>Holat</th><th>Sana</th><th></th></tr></thead>
+    <tbody>
+    {% for o in page_obj %}
+    <tr>
+      <td>{{ o.pk }}</td>
+      <td>{{ o.full_name }}</td>
+      <td>{{ o.phone }}</td>
+      <td>{{ o.total|intcomma }}</td>
+      <td>{{ o.get_payment_method_display }}</td>
+      <td><span class="status status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+      <td>{{ o.created_at|date:"d.m.Y H:i" }}</td>
+      <td><a href="{% url 'dashboard:order_detail' o.pk %}" class="btn btn-outline btn-sm">👁️</a></td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">Buyurtma topilmadi</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="dash-pagination">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ search }}&status={{ cur_status }}">←</a>{% endif %}
+  {% for num in page_obj.paginator.page_range %}
+    {% if page_obj.number == num %}<span class="current">{{ num }}</span>
+    {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+      <a href="?page={{ num }}&q={{ search }}&status={{ cur_status }}">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ search }}&status={{ cur_status }}">→</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

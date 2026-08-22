@@ -1,0 +1,125 @@
+{% load static %}
+<!doctype html>
+<html lang="uz" data-theme="light" data-force-light="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Panel{% endblock %} — iMobile</title>
+  <link rel="icon" href="{% static 'img/logo.svg' %}?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <script>
+    // Admin panel — HAR DOIM oq fon (dark theme yo'q)
+    document.documentElement.setAttribute('data-theme', 'light');
+    // Toggle tugmasini o'chirish uchun
+    window.toggleTheme = function(){ /* no-op — admin panel har doim oq */ };
+  </script>
+  <style>
+    /* Admin panel har doim oq fon — dark rejim CSS'ini butunlay bloklash */
+    html[data-force-light="true"] { color-scheme: light !important; }
+    html[data-force-light="true"] select,
+    html[data-force-light="true"] .dash-select {
+      color-scheme: light !important;
+      background-color: #ffffff !important;
+      color: #1d1d1f !important;
+    }
+    html[data-force-light="true"] select option,
+    html[data-force-light="true"] .dash-select option {
+      background-color: #ffffff !important;
+      color: #1d1d1f !important;
+    }
+    html[data-force-light="true"] select option:checked,
+    html[data-force-light="true"] .dash-select option:checked {
+      background: linear-gradient(0deg, #0066cc, #0066cc) !important;
+      color: #ffffff !important;
+    }
+    /* Grain overlay — admin panelda o'chirish */
+    html[data-force-light="true"] body::before { display: none !important; }
+  </style>
+</head>
+<body class="dash-body">
+
+<aside class="dash-sidebar" id="sidebar">
+  <div class="dash-sidebar-head">
+    <a href="{% url 'pages:home' %}" class="dash-logo">
+      <img src="{% static 'img/logo.svg' %}?v=2" alt="iMobile" class="dash-logo-img">
+      <span>iMobile</span>
+    </a>
+    <small>Boshqaruv paneli</small>
+  </div>
+
+  <nav class="dash-nav">
+    <a href="{% url 'dashboard:index' %}" class="dash-nav-item {% if active == 'index' %}active{% endif %}">
+      📊 Dashboard
+    </a>
+    <a href="{% url 'dashboard:products' %}" class="dash-nav-item {% if active == 'products' %}active{% endif %}">
+      📦 Mahsulotlar
+    </a>
+    <a href="{% url 'dashboard:categories' %}" class="dash-nav-item {% if active == 'categories' %}active{% endif %}">
+      🗂️ Kategoriyalar
+    </a>
+    <a href="{% url 'dashboard:brands' %}" class="dash-nav-item {% if active == 'brands' %}active{% endif %}">
+      🏷️ Brendlar
+    </a>
+
+    <div class="dash-nav-sep"></div>
+
+    <a href="{% url 'dashboard:orders' %}" class="dash-nav-item {% if active == 'orders' %}active{% endif %}">
+      🛒 Buyurtmalar
+      {% if new_orders %}<span class="dash-badge">{{ new_orders }}</span>{% endif %}
+    </a>
+    <a href="{% url 'dashboard:nasiya' %}" class="dash-nav-item {% if active == 'nasiya' %}active{% endif %}">
+      📆 Nasiya arizalari
+      {% if nasiya_new %}<span class="dash-badge">{{ nasiya_new }}</span>{% endif %}
+    </a>
+    <a href="{% url 'dashboard:users' %}" class="dash-nav-item {% if active == 'users' %}active{% endif %}">
+      👤 Foydalanuvchilar
+    </a>
+
+    <div class="dash-nav-sep"></div>
+
+    <a href="{% url 'pages:home' %}" class="dash-nav-item">🌐 Saytga o'tish</a>
+  </nav>
+</aside>
+
+<div class="dash-main">
+  <header class="dash-topbar">
+    <button class="dash-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    <div class="dash-topbar-right">
+      <span>{{ request.user.username }}</span>
+      <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline btn-sm">Chiqish</button>
+      </form>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="dash-messages">
+      {% for m in messages %}<div class="alert {{ m.tags }}">{{ m }}</div>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="dash-content">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+<script>
+  // Admin panel — HAR DOIM oq fon (main.js keyin ham majburiy qilamiz)
+  (function enforceLightTheme(){
+    document.documentElement.setAttribute('data-theme','light');
+    // Har qanday skript tema o'zgartirsa qaytadan light qilamiz
+    new MutationObserver(function(){
+      if (document.documentElement.getAttribute('data-theme') !== 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+    // Toast + cursor blob + trail — admin panelda o'chirish
+    window.toggleTheme = function(){};
+  })();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

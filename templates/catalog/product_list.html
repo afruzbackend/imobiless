@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — iMobile{% endblock %}
+{% block content %}
+
+<div class="breadcrumb">
+  <a href="{% url 'pages:home' %}">Bosh sahifa</a> ›
+  {% if category %}<span>{{ category.name }}</span>{% else %}<span>Mahsulotlar</span>{% endif %}
+</div>
+
+<div class="layout">
+  <aside class="filters">
+    <form method="get">
+      <h3>Saralash</h3>
+      {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
+
+      <div class="fgroup">
+        <label>Brend</label>
+        <select name="brand" class="form-input">
+          <option value="">Barchasi</option>
+          {% for b in brands %}
+            <option value="{{ b.slug }}" {% if request.GET.brand == b.slug %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="fgroup">
+        <label>Holati</label>
+        <select name="condition" class="form-input">
+          <option value="">Barchasi</option>
+          <option value="Yangi" {% if request.GET.condition == 'Yangi' %}selected{% endif %}>Yangi</option>
+          <option value="Ideal" {% if request.GET.condition == 'Ideal' %}selected{% endif %}>Ideal</option>
+          <option value="Yaxshi" {% if request.GET.condition == 'Yaxshi' %}selected{% endif %}>Yaxshi</option>
+          <option value="Ishlatilgan" {% if request.GET.condition == 'Ishlatilgan' %}selected{% endif %}>Ishlatilgan</option>
+        </select>
+      </div>
+
+      <div class="fgroup">
+        <label>Narx oralig'i (so'm)</label>
+        <div style="display:flex;gap:8px">
+          <input type="number" name="min" class="form-input" placeholder="dan" value="{{ request.GET.min }}">
+          <input type="number" name="max" class="form-input" placeholder="gacha" value="{{ request.GET.max }}">
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" name="installment" value="1" {% if request.GET.installment == '1' %}checked{% endif %}>
+          Faqat nasiyaga
+        </label>
+      </div>
+
+      <button class="btn btn-primary btn-block" type="submit">Qo'llash</button>
+      <a href="{% if category %}{{ category.get_absolute_url }}{% else %}{% url 'catalog:product_list' %}{% endif %}"
+         class="btn btn-ghost btn-block" style="margin-top:8px">Tozalash</a>
+    </form>
+  </aside>
+
+  <div>
+    <div class="toolbar">
+      <div><strong>{{ title }}</strong> <span class="muted">· {{ total }} ta mahsulot</span></div>
+      <form method="get" id="sortForm">
+        {% for k, v in request.GET.items %}{% if k != 'sort' and k != 'page' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+        <select name="sort" class="form-input" onchange="document.getElementById('sortForm').submit()">
+          <option value="">Yangi qo'shilgan</option>
+          <option value="price_asc" {% if request.GET.sort == 'price_asc' %}selected{% endif %}>Arzon → qimmat</option>
+          <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Qimmat → arzon</option>
+          <option value="popular" {% if request.GET.sort == 'popular' %}selected{% endif %}>Ommabop</option>
+        </select>
+      </form>
+    </div>
+
+    {% if products %}
+      <div class="grid">
+        {% for p in products %}{% include 'catalog/_card.html' %}{% endfor %}
+      </div>
+
+      {% if page_obj.has_other_pages %}
+      <div class="pagination">
+        {% if page_obj.has_previous %}<a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">‹</a>{% endif %}
+        {% for n in page_obj.paginator.page_range %}
+          {% if n == page_obj.number %}<span class="cur">{{ n }}</span>
+          {% else %}<a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ n }}">{{ n }}</a>{% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}<a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">›</a>{% endif %}
+      </div>
+      {% endif %}
+    {% else %}
+      <div class="empty"><div class="ic-wrap"><svg class="ic ic-empty"><use href="#i-search"></use></svg></div><p>Hech narsa topilmadi. Boshqa filtrlarni sinab ko'ring.</p></div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+{% block title %}Nasiya arizalari{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <h1>📆 Nasiya arizalari</h1>
+</div>
+
+<form class="dash-filters" method="get">
+  <select name="status" onchange="this.form.submit()">
+    <option value="">Barcha holatlar</option>
+    <option value="new" {% if cur_status == 'new' %}selected{% endif %}>Yangi</option>
+    <option value="review" {% if cur_status == 'review' %}selected{% endif %}>Ko'rib chiqilmoqda</option>
+    <option value="approved" {% if cur_status == 'approved' %}selected{% endif %}>Tasdiqlangan</option>
+    <option value="rejected" {% if cur_status == 'rejected' %}selected{% endif %}>Rad etilgan</option>
+  </select>
+</form>
+
+<div class="dash-table-wrap">
+  <table class="dash-table">
+    <thead><tr><th>#</th><th>Ism</th><th>Telefon</th><th>Mahsulot</th><th>Muddat</th><th>Holat</th><th>Sana</th><th>O'zgartirish</th></tr></thead>
+    <tbody>
+    {% for a in page_obj %}
+    <tr>
+      <td>{{ a.pk }}</td>
+      <td>{{ a.full_name }}</td>
+      <td><a href="tel:{{ a.phone }}">{{ a.phone }}</a></td>
+      <td>{% if a.product %}<a href="{% url 'dashboard:product_edit' a.product.pk %}">{{ a.product.title|truncatechars:25 }}</a>{% else %}—{% endif %}</td>
+      <td>{{ a.months }} oy</td>
+      <td><span class="status status-{{ a.status }}">{{ a.get_status_display }}</span></td>
+      <td>{{ a.created_at|date:"d.m.Y" }}</td>
+      <td>
+        <form method="post" action="{% url 'dashboard:nasiya_update' a.pk %}" style="display:flex;gap:4px">
+          {% csrf_token %}
+          <select name="status" class="dash-select" style="font-size:12px;padding:4px 8px">
+            <option value="new" {% if a.status == 'new' %}selected{% endif %}>Yangi</option>
+            <option value="review" {% if a.status == 'review' %}selected{% endif %}>Ko'rib chiqilmoqda</option>
+            <option value="approved" {% if a.status == 'approved' %}selected{% endif %}>Tasdiqlangan</option>
+            <option value="rejected" {% if a.status == 'rejected' %}selected{% endif %}>Rad etilgan</option>
+          </select>
+          <button type="submit" class="btn btn-outline btn-sm" style="font-size:12px">✓</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">Ariza topilmadi</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

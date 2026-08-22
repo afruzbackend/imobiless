@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+{# ────────── HERO (full-bleed, Apple uslubida) ────────── #}
+<section class="hero-full dark">
+  <div class="hero-copy">
+    <p class="eyebrow">iMobile · Toshkent</p>
+    <h1>Eng zo'r gadjetga<br>loyiqsiz.</h1>
+    <p class="sub">Apple, Dyson, PlayStation, Ray-Ban Meta, Whoop va atirlar.<br>16 yildan ortiq tajriba.</p>
+    <div class="hero-links">
+      <a href="{% url 'catalog:product_list' %}">Xarid qilish ›</a>
+      <a href="{% url 'pages:about' %}">Biz haqimizda ›</a>
+    </div>
+  </div>
+  <div class="hero-art">
+    <img src="{% static 'img/nobg/iphone15promax.png' %}" alt="iPhone" loading="eager">
+  </div>
+</section>
+
+{# ────────── KATEGORIYA CHIPLARI (rasm + nom) ────────── #}
+<section class="cat-strip">
+  <div class="container">
+    <div class="cat-chips">
+      {% for c in nav_categories %}
+      <a href="{{ c.get_absolute_url }}" class="cat-chip">
+        <span class="art"><img src="{{ c.display_image }}" alt="{{ c.name }}" loading="lazy"></span>
+        <span class="nm">{{ c.name }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ────────── PLITKALAR ────────── #}
+<section class="tiles">
+  <article class="tile dark span-2">
+    <div class="tile-copy">
+      <p class="eye">Apple</p>
+      <h2>iPhone, iPad, MacBook.</h2>
+      <p>Butun ekotizim bitta joyda. Rasmiy kafolat, ro'yxatdan o'tgan IMEI, muhrlangan quti.</p>
+      <div class="tile-links">
+        <a href="{% url 'catalog:category' 'iphone' %}">Xarid qilish ›</a>
+        <a href="{% url 'catalog:category' 'macbook' %}">MacBook ›</a>
+      </div>
+    </div>
+    <div class="tile-art wide">
+      <img src="{% static 'img/nobg/iphone15promax.png' %}" alt="iPhone" loading="lazy">
+      <img src="{% static 'img/nobg/ipad11m4.png' %}" alt="iPad" loading="lazy">
+      <img src="{% static 'img/nobg/applewatch9.png' %}" alt="Apple Watch" loading="lazy">
+    </div>
+  </article>
+
+  <article class="tile light">
+    <div class="tile-copy">
+      <p class="eye">Dyson</p>
+      <h2>Fen. Styler.<br>Chang yutgich.</h2>
+      <p>Airwrap, Supersonic va V-seriya — rasmiy kafolat bilan.</p>
+      <div class="tile-links"><a href="{% url 'catalog:category' 'dyson' %}">Ko'rish ›</a></div>
+    </div>
+    <div class="tile-art"><img src="{% static 'img/products/dyson.svg' %}?v=3" alt="Dyson" loading="lazy"></div>
+  </article>
+
+  <article class="tile dark">
+    <div class="tile-copy">
+      <p class="eye">PlayStation</p>
+      <h2>PS5 Pro.<br>Slim. Digital.</h2>
+      <p>Konsollar, joystiklar va aksessuarlar.</p>
+      <div class="tile-links"><a href="{% url 'catalog:category' 'playstation' %}">Ko'rish ›</a></div>
+    </div>
+    <div class="tile-art"><img src="{% static 'img/nobg/ps5.png' %}" alt="PlayStation 5" loading="lazy"></div>
+  </article>
+
+  <article class="tile light">
+    <div class="tile-copy">
+      <p class="eye">Ray-Ban Meta</p>
+      <h2>Ko'zoynak.<br>Kamera. AI.</h2>
+      <p>Qo'lni bo'shatib suratga oling, musiqa tinglang.</p>
+      <div class="tile-links"><a href="{% url 'catalog:category' 'rayban-meta' %}">Ko'rish ›</a></div>
+    </div>
+    <div class="tile-art"><img src="{% static 'img/nobg/rayban.png' %}" alt="Ray-Ban Meta" loading="lazy"></div>
+  </article>
+
+  <article class="tile light">
+    <div class="tile-copy">
+      <p class="eye">Whoop</p>
+      <h2>Uyqu. Tiklanish.<br>Yuklama.</h2>
+      <p>Ekransiz salomatlik trekeri — 24/7 tahlil.</p>
+      <div class="tile-links"><a href="{% url 'catalog:category' 'whoop' %}">Ko'rish ›</a></div>
+    </div>
+    <div class="tile-art"><img src="{% static 'img/products/whoop.svg' %}?v=3" alt="Whoop" loading="lazy"></div>
+  </article>
+
+  <article class="tile dark trade">
+    <div class="tile-copy">
+      <p class="eye">Trade-in</p>
+      <h2>Eskisini bering,<br>yangisini oling.</h2>
+      <p>Eski qurilmangiz narxi joyida hisoblanadi. Faqat farqini to'laysiz.</p>
+      <div class="tile-links">
+        <a href="{{ store.telegram_manager }}" target="_blank" rel="noopener">Narxni bilish ›</a>
+        <a href="{% url 'pages:contact' %}">Aloqa ›</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="tile light">
+    <div class="tile-copy">
+      <p class="eye">Atirlar</p>
+      <h2>Original.<br>Plyonkada.</h2>
+      <p>Dior, Chanel, Lancome va boshqalar.</p>
+      <div class="tile-links"><a href="{% url 'catalog:category' 'atir' %}">Ko'rish ›</a></div>
+    </div>
+    <div class="tile-art"><img src="{% static 'img/nobg/chanel.png' %}" alt="Atirlar" loading="lazy"></div>
+  </article>
+</section>
+
+<div class="container">
+  {% if featured %}
+  <section class="section reveal">
+    <div class="section-head">
+      <h2>Yangi mahsulotlar</h2>
+      <a href="{% url 'catalog:product_list' %}?sort=new">Barchasi ›</a>
+    </div>
+    <div class="grid">{% for p in featured %}{% include 'catalog/_card.html' %}{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  {% if sale %}
+  <section class="section reveal">
+    <div class="section-head"><h2>Aksiyalar</h2><a href="{% url 'catalog:product_list' %}?sale=1">Barchasi ›</a></div>
+    <div class="grid">{% for p in sale %}{% include 'catalog/_card.html' %}{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  {% if bestsellers %}
+  <section class="section reveal">
+    <div class="section-head"><h2>Eng ko'p sotilganlar</h2>
+      <a href="{% url 'catalog:product_list' %}?sort=popular">Barchasi ›</a></div>
+    <div class="grid">{% for p in bestsellers %}{% include 'catalog/_card.html' %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+
+{# ────────── XIZMATLAR ────────── #}
+<section class="promise">
+  <div class="container promise-grid">
+    <div><svg class="ic"><use href="#i-refresh"></use></svg><b>Trade-in</b><span>Eskisini olib, yangisiga almashtiring</span></div>
+    <div><svg class="ic"><use href="#i-shield"></use></svg><b>Rasmiy kafolat</b><span>Har bir mahsulot kafolat bilan</span></div>
+    <div><svg class="ic"><use href="#i-search"></use></svg><b>Ro'yxatdan o'tgan IMEI</b><span>Barcha telefonlar rasmiy ro'yxatda</span></div>
+    <div><svg class="ic"><use href="#i-truck"></use></svg><b>Yetkazib berish</b><span>Toshkent bo'ylab tez va ishonchli</span></div>
+  </div>
+</section>
+
+<div class="container">
+  <section class="section reveal">
+    <div class="section-head">
+      <h2>Bizning manzil</h2>
+      <a href="{{ store.map }}" target="_blank" rel="noopener">Xaritada ko'rish ›</a>
+    </div>
+    <div class="branches">
+      {% for b in store.branches %}
+      <a class="branch" href="{{ b.map }}" target="_blank" rel="noopener">
+        <span class="city">{{ b.city }}</span>
+        <h4>{{ b.name }}</h4>
+        <p class="addr">{{ b.address }}</p>
+        <span class="map-link">Yo'nalishlar →</span>
+      </a>
+      {% endfor %}
+      <div class="branch">
+        <span class="city">Ish vaqti</span>
+        <h4>{{ store.work_hours }}</h4>
+        <p class="addr">{% for phone in store.phones %}{{ phone }}{% endfor %}</p>
+        <a class="map-link" href="{{ store.instagram }}" target="_blank" rel="noopener">{{ store.instagram_handle }} →</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% endblock %}

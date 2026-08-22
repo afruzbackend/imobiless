@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Brendlar{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <h1>🏷️ Brendlar</h1>
+  <a href="{% url 'dashboard:brand_create' %}" class="btn btn-primary">+ Yangi</a>
+</div>
+<div class="dash-table-wrap">
+  <table class="dash-table">
+    <thead><tr><th>Logo</th><th>Nomi</th><th>Slug</th><th>Mahsulotlar</th><th></th></tr></thead>
+    <tbody>
+    {% for b in brands %}
+    <tr>
+      <td>{% if b.logo %}<img src="{{ b.logo.url }}" class="thumb" style="width:32px;height:32px">{% else %}—{% endif %}</td>
+      <td><strong>{{ b.name }}</strong></td>
+      <td style="color:var(--text-muted)">{{ b.slug }}</td>
+      <td>{{ b.prod_count }}</td>
+      <td><a href="{% url 'dashboard:brand_edit' b.pk %}" class="btn btn-outline btn-sm">✏️</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

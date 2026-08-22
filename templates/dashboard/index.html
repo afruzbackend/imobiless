@@ -1,0 +1,108 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <h1>📊 Dashboard</h1>
+</div>
+
+<div class="dash-stats">
+  <div class="dash-stat accent">
+    <span class="dash-stat-label">Jami daromad</span>
+    <span class="dash-stat-value">{{ total_revenue|floatformat:0 }}</span>
+    <span class="dash-stat-sub">so'm · bugun: {{ today_revenue|floatformat:0 }}</span>
+  </div>
+  <div class="dash-stat green">
+    <span class="dash-stat-label">Buyurtmalar</span>
+    <span class="dash-stat-value">{{ total_orders }}</span>
+    <span class="dash-stat-sub">bugun: {{ today_orders }} · oy: {{ month_orders }}</span>
+  </div>
+  <div class="dash-stat orange">
+    <span class="dash-stat-label">Mahsulotlar</span>
+    <span class="dash-stat-value">{{ total_products }}</span>
+    <span class="dash-stat-sub">faol mahsulotlar</span>
+  </div>
+  <div class="dash-stat">
+    <span class="dash-stat-label">Foydalanuvchilar</span>
+    <span class="dash-stat-value">{{ total_users }}</span>
+    <span class="dash-stat-sub">ro'yxatdan o'tgan</span>
+  </div>
+</div>
+
+{% if new_orders or nasiya_new %}
+<div class="dash-stats" style="margin-bottom:24px">
+  {% if new_orders %}
+  <div class="dash-stat red">
+    <span class="dash-stat-label">Yangi buyurtmalar</span>
+    <span class="dash-stat-value">{{ new_orders }}</span>
+    <span class="dash-stat-sub"><a href="{% url 'dashboard:orders' %}?status=new">Ko'rish →</a></span>
+  </div>
+  {% endif %}
+  {% if nasiya_new %}
+  <div class="dash-stat orange">
+    <span class="dash-stat-label">Yangi nasiya arizalari</span>
+    <span class="dash-stat-value">{{ nasiya_new }}</span>
+    <span class="dash-stat-sub"><a href="{% url 'dashboard:nasiya' %}?status=new">Ko'rish →</a></span>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="dash-grid-2">
+  <div class="dash-section">
+    <div class="dash-section-title">So'nggi buyurtmalar</div>
+    <div class="dash-table-wrap">
+      <table class="dash-table">
+        <thead><tr><th>#</th><th>Mijoz</th><th>Summa</th><th>Holat</th><th>Sana</th></tr></thead>
+        <tbody>
+        {% for o in recent_orders %}
+        <tr onclick="location='{% url 'dashboard:order_detail' o.pk %}'" style="cursor:pointer">
+          <td>{{ o.pk }}</td>
+          <td>{{ o.full_name }}</td>
+          <td>{{ o.total|floatformat:0 }}</td>
+          <td><span class="status status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+          <td>{{ o.created_at|date:"d.m.Y H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;color:var(--text-muted)">Buyurtmalar yo'q</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div class="dash-section">
+      <div class="dash-section-title">🔥 Ko'p ko'rilgan</div>
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead><tr><th>Mahsulot</th><th>Ko'rishlar</th></tr></thead>
+          <tbody>
+          {% for p in top_products %}
+          <tr><td><a href="{% url 'dashboard:product_edit' p.pk %}">{{ p.title|truncatechars:30 }}</a></td><td>{{ p.views }}</td></tr>
+          {% empty %}
+          <tr><td colspan="2" style="text-align:center;color:var(--text-muted)">—</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if low_stock %}
+    <div class="dash-section">
+      <div class="dash-section-title">⚠️ Sotuvda yo'q</div>
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead><tr><th>Mahsulot</th></tr></thead>
+          <tbody>
+          {% for p in low_stock %}
+          <tr><td><a href="{% url 'dashboard:product_edit' p.pk %}">{{ p.title|truncatechars:40 }}</a></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

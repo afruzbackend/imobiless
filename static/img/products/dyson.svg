@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="#8e8e93" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Dyson">
+  <g opacity=".95">
+    <circle cx="300" cy="185" r="98"/>
+    <circle cx="300" cy="185" r="60" opacity=".45"/>
+    <path d="M256 276l-24 190a34 34 0 0 0 34 40h68a34 34 0 0 0 34-40l-24-190"/>
+    <path d="M262 400h76" opacity=".55"/>
+    <path d="M270 452h60" opacity=".55"/>
+  </g>
+</svg>

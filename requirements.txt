@@ -1,0 +1,14 @@
+Django>=5.1
+djangorestframework
+Pillow
+python-dotenv
+whitenoise
+# Rasm foni avtomatik olib tashlash (U2-Net, onnxruntime orqali).
+# Model faylini bir marta yuklab oling: python manage.py download_bgmodel
+onnxruntime
+numpy
+# PostgreSQL (optional, uncomment when using DB_ENGINE=postgresql)
+# psycopg[binary]
+# Redis cache (optional)
+# django-redis
+gunicorn

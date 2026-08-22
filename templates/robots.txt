@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /boshqaruv/
+Disallow: /im-panel-k9r4/
+Disallow: /hisob/
+Disallow: /savat/
+Disallow: /buyurtma/checkout/
+Disallow: /buyurtma/pay/
+Allow: /
+
+Sitemap: https://imobile.uz/sitemap.xml

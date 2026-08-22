@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="#8e8e93" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="MacBook">
+  <g opacity=".95">
+    <rect x="175" y="175" width="250" height="190" rx="10" opacity=".45"/>
+    <path d="M140 380h320l38 52H102z"/>
+    <path d="M258 400h84" stroke-width="6"/>
+  </g>
+</svg>

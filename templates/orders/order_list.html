@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Buyurtmalarim — iMobile{% endblock %}
+{% block content %}
+<h1 style="margin:20px 0">Buyurtmalarim</h1>
+
+{% if orders %}
+  {% for o in orders %}
+  <div class="card" style="padding:16px;margin-bottom:14px;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+    <div>
+      <strong>Buyurtma #{{ o.id }}</strong> · <span class="muted">{{ o.created_at|date:"d.m.Y H:i" }}</span>
+      <div class="muted" style="font-size:13px">{% for it in o.items.all %}{{ it.title }} × {{ it.qty }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-weight:800">{{ o.total|floatformat:0|intcomma }} so'm</div>
+      <span class="chip {% if o.is_paid %}ok{% endif %}">{{ o.get_status_display }}</span>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty"><div class="ic-wrap"><svg class="ic ic-empty"><use href="#i-truck"></use></svg></div><p>Hozircha buyurtmalaringiz yo'q.</p>
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">Xaridni boshlash</a></div>
+{% endif %}
+
+{% if nasiya %}
+<h2 style="margin:30px 0 14px"><span class="bar" style="display:inline-block;width:5px;height:22px;background:var(--gold);border-radius:3px;margin-right:10px;vertical-align:-3px"></span>Nasiya arizalarim</h2>
+{% for a in nasiya %}
+<div class="card" style="padding:16px;margin-bottom:12px;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+  <div><strong>{{ a.product.title }}</strong> · <span class="muted">{{ a.months }} oy</span>
+    <div class="muted" style="font-size:13px">{{ a.created_at|date:"d.m.Y" }}</div></div>
+  <span class="chip {% if a.status == 'approved' %}ok{% elif a.status == 'rejected' %}no{% endif %}">{{ a.get_status_display }}</span>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

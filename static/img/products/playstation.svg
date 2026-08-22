@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="#8e8e93" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="PlayStation">
+  <g opacity=".95">
+    <path d="M214 120h58v360h-58a26 26 0 0 1-26-26V146a26 26 0 0 1 26-26z"/>
+    <path d="M328 120h58a26 26 0 0 1 26 26v308a26 26 0 0 1-26 26h-58z"/>
+    <path d="M272 120h56v360h-56z" opacity=".35"/>
+    <path d="M214 210h58M328 210h58" opacity=".6"/>
+    <circle cx="243" cy="410" r="12" stroke-width="6"/>
+  </g>
+</svg>

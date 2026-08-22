@@ -1,0 +1,65 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+{% block title %}Buyurtma #{{ order.pk }}{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <h1>🛒 Buyurtma #{{ order.pk }}</h1>
+  <a href="{% url 'dashboard:orders' %}" class="btn btn-outline btn-sm">← Orqaga</a>
+</div>
+
+<div class="dash-detail-grid">
+  <div>
+    <div class="dash-form-card">
+      <h3>Mahsulotlar</h3>
+      <table class="dash-table">
+        <thead><tr><th>Nomi</th><th>Narxi</th><th>Soni</th><th>Jami</th></tr></thead>
+        <tbody>
+        {% for item in order.items.all %}
+        <tr>
+          <td>
+            {% if item.product %}<a href="{% url 'dashboard:product_edit' item.product.pk %}">{{ item.title }}</a>
+            {% else %}{{ item.title }} <small style="color:var(--text-muted)">(o'chirilgan)</small>{% endif %}
+          </td>
+          <td>{{ item.price|intcomma }}</td>
+          <td>{{ item.qty }}</td>
+          <td><strong>{{ item.total|intcomma }}</strong></td>
+        </tr>
+        {% endfor %}
+        <tr style="background:var(--bg-hover)">
+          <td colspan="3" style="text-align:right"><strong>Jami:</strong></td>
+          <td><strong>{{ order.total|intcomma }} so'm</strong></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div class="dash-form-card">
+      <h3>Mijoz ma'lumotlari</h3>
+      <div class="dash-detail-row"><span class="dash-detail-label">Ism</span><span>{{ order.full_name }}</span></div>
+      <div class="dash-detail-row"><span class="dash-detail-label">Telefon</span><span><a href="tel:{{ order.phone }}">{{ order.phone }}</a></span></div>
+      <div class="dash-detail-row"><span class="dash-detail-label">Manzil</span><span>{{ order.address|default:"—" }}</span></div>
+      <div class="dash-detail-row"><span class="dash-detail-label">Izoh</span><span>{{ order.note|default:"—" }}</span></div>
+      <div class="dash-detail-row"><span class="dash-detail-label">To'lov usuli</span><span>{{ order.get_payment_method_display }}</span></div>
+      <div class="dash-detail-row"><span class="dash-detail-label">To'langan</span><span>{% if order.is_paid %}✅ Ha{% else %}❌ Yo'q{% endif %}{% if order.demo_payment %} <small>(demo)</small>{% endif %}</span></div>
+      <div class="dash-detail-row"><span class="dash-detail-label">Sana</span><span>{{ order.created_at|date:"d.m.Y H:i" }}</span></div>
+      {% if order.user %}
+      <div class="dash-detail-row"><span class="dash-detail-label">Foydalanuvchi</span><span>{{ order.user.username }} ({{ order.user.email }})</span></div>
+      {% endif %}
+    </div>
+
+    <div class="dash-form-card">
+      <h3>Holatni o'zgartirish</h3>
+      <form method="post">
+        {% csrf_token %}
+        <div style="display:flex;gap:8px">
+          {{ form.status }}
+          <button type="submit" class="btn btn-primary btn-sm">Yangilash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

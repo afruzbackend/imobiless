@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}404 — Sahifa topilmadi | iMobile{% endblock %}
+{% block content %}
+<section class="err-page">
+  <div class="err-inner">
+    <div class="code">404</div>
+    <h1><span class="bracket-lg"></span>Sahifa topilmadi</h1>
+    <p>Bu sahifa yo'q yoki ko'chirilgan. Bosh sahifadan qidiring — biz sizga yordam beramiz.</p>
+    <div class="btns">
+      <a href="{% url 'pages:home' %}" class="btn btn-primary btn-lg btn-magnetic">Bosh sahifa</a>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-outline btn-lg">Do'konni ko'rish</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

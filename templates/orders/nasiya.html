@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Nasiyaga ariza — iMobile{% endblock %}
+{% block content %}
+<div class="auth-wrap" style="max-width:480px">
+  <h1>Nasiyaga olish</h1>
+  <p class="sub"><b>{{ product.title }}</b> · {{ product.final_price|floatformat:0|intcomma }} so'm</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include 'accounts/_field.html' with form=form %}
+    <button class="btn btn-primary btn-block" type="submit">Ariza yuborish</button>
+  </form>
+  <p class="muted" style="font-size:13px;margin-top:12px">Ariza qabul qilingach, operator to'lov shartlari bo'yicha bog'lanadi.</p>
+</div>
+{% endblock %}

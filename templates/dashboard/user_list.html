@@ -1,0 +1,46 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Foydalanuvchilar{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <h1>👤 Foydalanuvchilar</h1>
+</div>
+
+<form class="dash-filters" method="get">
+  <input type="text" name="q" value="{{ search }}" placeholder="Username, email, telefon...">
+  <button type="submit" class="btn btn-outline btn-sm">Qidirish</button>
+</form>
+
+<div class="dash-table-wrap">
+  <table class="dash-table">
+    <thead><tr><th>Username</th><th>Email</th><th>Telefon</th><th>Email ✓</th><th>Staff</th><th>Ro'yxatdan</th></tr></thead>
+    <tbody>
+    {% for u in page_obj %}
+    <tr>
+      <td><strong>{{ u.username }}</strong></td>
+      <td>{{ u.email }}</td>
+      <td>{{ u.phone|default:"—" }}</td>
+      <td>{% if u.email_verified %}✅{% else %}❌{% endif %}</td>
+      <td>{% if u.is_superuser %}👑{% elif u.is_staff %}🛡️{% else %}—{% endif %}</td>
+      <td>{{ u.date_joined|date:"d.m.Y" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted)">Foydalanuvchi topilmadi</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="dash-pagination">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ search }}">←</a>{% endif %}
+  {% for num in page_obj.paginator.page_range %}
+    {% if page_obj.number == num %}<span class="current">{{ num }}</span>
+    {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+      <a href="?page={{ num }}&q={{ search }}">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ search }}">→</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

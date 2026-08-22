@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Solishtirish — iMobile{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="section-head" style="margin-top:40px">
+    <h2>Mahsulotlarni solishtirish</h2>
+    <span class="muted">{{ products|length }} / 3 mahsulot</span>
+  </div>
+
+  {% if products %}
+  <div style="overflow-x:auto">
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Xususiyat</th>
+        {% for p in products %}
+        <th>
+          <a href="{{ p.get_absolute_url }}" style="display:block">
+            <img src="{{ p.display_image }}" alt="{{ p.title }}" style="width:100%;max-width:180px;border-radius:12px">
+            <div style="margin-top:10px;font-weight:600">{{ p.title }}</div>
+          </a>
+          <a href="{% url 'orders:compare_remove' p.id %}" class="btn btn-outline btn-sm" style="margin-top:8px">× O'chirish</a>
+        </th>
+        {% endfor %}
+        {% for _ in empty_slots %}
+        <th>
+          <details class="add-slot">
+            <summary aria-label="Mahsulot qo'shish">
+              <span class="plus">+</span>
+              <span class="plus-label">Mahsulot qo'shish</span>
+            </summary>
+            <div class="add-slot-menu">
+              {% if available %}
+                {% for a in available %}
+                  <a href="{% url 'orders:compare_add' a.id %}" class="add-slot-item">
+                    <img src="{{ a.display_image }}" alt="">
+                    <span>{{ a.title }}</span>
+                  </a>
+                {% endfor %}
+              {% else %}
+                <span class="muted" style="padding:12px;display:block">Mos mahsulot yo'q</span>
+              {% endif %}
+            </div>
+          </details>
+        </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Narxi <small class="muted">(arzon)</small></td>
+        {% for p in products %}<td class="{% if p.id in winners.price %}winner{% endif %}">{% if p.id in winners.price %}<span class="crown"><svg class="ic ic-trophy"><use href="#i-trophy"></use></svg></span> {% endif %}<strong>{{ p.final_price|floatformat:0|intcomma }} so'm</strong>{% if p.has_discount %} <del class="muted">{{ p.price|floatformat:0|intcomma }}</del>{% endif %}</td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Chegirma</td>
+        {% for p in products %}<td class="{% if p.id in winners.discount %}winner{% endif %}">{% if p.discount_percent %}{% if p.id in winners.discount %}<span class="crown"><svg class="ic ic-trophy"><use href="#i-trophy"></use></svg></span> {% endif %}-{{ p.discount_percent }}%{% else %}—{% endif %}</td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Brend</td>
+        {% for p in products %}<td>{{ p.brand.name|default:"—" }}</td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Kategoriya</td>
+        {% for p in products %}<td>{{ p.category.name }}</td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Holati</td>
+        {% for p in products %}<td>{{ p.condition|default:"—" }}</td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Rangi</td>
+        {% for p in products %}<td>{{ p.attributes.color|default:"—" }}</td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Xotira <small class="muted">(katta)</small></td>
+        {% for p in products %}<td class="{% if p.id in winners.storage %}winner{% endif %}">{% if p.id in winners.storage %}<span class="crown"><svg class="ic ic-trophy"><use href="#i-trophy"></use></svg></span> {% endif %}{{ p.attributes.storage|default:"—" }}</td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>RAM / Chip <small class="muted">(katta)</small></td>
+        {% for p in products %}<td class="{% if p.id in winners.ram %}winner{% endif %}">{% if p.id in winners.ram %}<span class="crown"><svg class="ic ic-trophy"><use href="#i-trophy"></use></svg></span> {% endif %}{% firstof p.attributes.ram p.attributes.chip "—" %}</td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Batareya <small class="muted">(katta)</small></td>
+        {% for p in products %}<td class="{% if p.id in winners.battery %}winner{% endif %}">{% if p.id in winners.battery %}<span class="crown"><svg class="ic ic-trophy"><use href="#i-trophy"></use></svg></span> {% endif %}{{ p.attributes.battery|default:"—" }}{% if p.attributes.battery %}%{% endif %}</td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Ekran <small class="muted">(katta)</small></td>
+        {% for p in products %}<td class="{% if p.id in winners.screen %}winner{% endif %}">{% if p.id in winners.screen %}<span class="crown"><svg class="ic ic-trophy"><use href="#i-trophy"></use></svg></span> {% endif %}{{ p.attributes.screen|default:"—" }}</td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td>Sotuvda</td>
+        {% for p in products %}<td>{% if p.in_stock %}<span class="chip ok"><svg class="ic"><use href="#i-check"></use></svg> Bor</span>{% else %}<span class="chip no">Yo'q</span>{% endif %}</td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td><strong>Umumiy</strong></td>
+        {% for p in products %}
+          {% with score=0 %}
+          <td class="score-cell">
+            <span class="win-score" data-pid="{{ p.id }}">0</span> / {{ winners|length }}
+          </td>
+          {% endwith %}
+        {% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+      <tr>
+        <td></td>
+        {% for p in products %}<td><a href="{{ p.get_absolute_url }}" class="btn btn-primary btn-sm btn-block">Batafsil</a></td>{% endfor %}{% for _ in empty_slots %}<td class="empty-cell">—</td>{% endfor %}
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <script>
+    (function(){
+      // Count winning cells per product column
+      const table = document.querySelector('.compare-table');
+      if (!table) return;
+      const rows = table.querySelectorAll('tbody tr');
+      const scoreCells = table.querySelectorAll('.win-score');
+      const products = [{% for p in products %}{{ p.id }}{% if not forloop.last %},{% endif %}{% endfor %}];
+      const counts = {};
+      products.forEach(id => counts[id] = 0);
+      rows.forEach(r => {
+        const cells = r.querySelectorAll('td.winner');
+        cells.forEach((_, i) => {
+          // find which product column this cell belongs to
+          const idx = [...r.children].indexOf([...r.querySelectorAll('td.winner')][i]) - 1;
+          if (idx >= 0 && products[idx] !== undefined) counts[products[idx]]++;
+        });
+      });
+      scoreCells.forEach(el => {
+        const pid = +el.dataset.pid;
+        el.textContent = counts[pid];
+      });
+      // Highlight best
+      const max = Math.max(...Object.values(counts));
+      scoreCells.forEach(el => {
+        if (max > 0 && +el.textContent === max) el.parentElement.classList.add('best');
+      });
+    })();
+  </script>
+  {% else %}
+  <div class="empty">
+    <div class="ic-wrap"><svg class="ic ic-empty"><use href="#i-compare"></use></svg></div>
+    <p>Solishtirish uchun mahsulot tanlang (mahsulot sahifasidagi "Solishtirish" tugmasini bosing).</p>
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-primary btn-lg">Do'konga o'tish</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% load static %}
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}iMobile — Apple, Dyson, PlayStation va boshqalar{% endblock %}</title>
+  <meta name="description" content="{% block meta_desc %}iMobile — iPhone, iPad, MacBook, Apple Watch, AirPods, Dyson, Whoop, Ray-Ban Meta, PlayStation va atirlar. Trade-in, rasmiy kafolat, ro'yxatdan o'tgan IMEI. Toshkent, Buyuk Ipak Yo'li 53 (C1 Ecorn).{% endblock %}">
+  <meta name="keywords" content="imobile, imobile uz, iPhone Toshkent, Dyson Toshkent, PlayStation 5, Ray-Ban Meta, Whoop, MacBook, iPad, AirPods, Trade-in, muddatli to'lov">
+  <meta property="og:title" content="{% block og_title %}iMobile — Apple, Dyson, PlayStation{% endblock %}">
+  <meta property="og:description" content="{% block og_desc %}16 yildan ortiq tajriba. Trade-in, rasmiy kafolat, ro'yxatdan o'tgan IMEI, Toshkent bo'ylab yetkazib berish.{% endblock %}">
+  <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo.svg' %}?v=2{% endblock %}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="iMobile">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="iMobile — Apple, Dyson, PlayStation">
+  <meta name="twitter:description" content="Trade-in, rasmiy kafolat, ro'yxatdan o'tgan IMEI. Toshkent.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <link rel="icon" href="{% static 'img/logo.svg' %}?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2026080611">
+  <script>
+    (function(){
+      var t=localStorage.getItem('im-theme');
+      if(!t){ t='dark'; localStorage.setItem('im-theme', 'dark'); }
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+    const SUGGEST_URL = "{% url 'catalog:suggest' %}";
+  </script>
+</head>
+<body>
+{% include '_icons.html' %}
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="{% url 'pages:home' %}" class="logo" aria-label="iMobile bosh sahifa">
+      <img src="{% static 'img/logo.svg' %}?v=2" alt="iMobile" width="40" height="40">
+    </a>
+
+    <nav class="nav" aria-label="Asosiy">
+      <a class="navlink" href="{% url 'catalog:product_list' %}">Do'kon</a>
+      <a class="navlink" href="{% url 'pages:about' %}">Biz haqimizda</a>
+      <a class="navlink" href="{% url 'pages:contact' %}">Aloqa</a>
+    </nav>
+
+    <div class="search">
+      <form action="{% url 'catalog:search' %}" method="get">
+        <span class="search-icon"><svg class="ic"><use href="#i-search"></use></svg></span>
+        <input type="text" name="q" id="searchInput" autocomplete="off"
+               placeholder="Qidiruv" value="{{ request.GET.q }}">
+      </form>
+      <div class="suggest" id="suggestBox"></div>
+    </div>
+
+    <div class="nav">
+      <button class="icon-btn" onclick="toggleTheme()" title="Rejim" aria-label="Rejimni almashtirish">
+        <svg class="ic theme-ic"><use href="#i-moon"></use></svg>
+      </button>
+
+      <a class="icon-btn" href="{% url 'orders:compare' %}" title="Solishtirish" aria-label="Solishtirish">
+        <svg class="ic"><use href="#i-compare"></use></svg>
+        {% if compare_ids %}<span class="cart-badge">{{ compare_ids|length }}</span>{% endif %}
+      </a>
+      {% if user.is_authenticated %}
+      <a class="icon-btn" href="{% url 'orders:wishlist' %}" title="Sevimlilar" aria-label="Sevimlilar">
+        <svg class="ic"><use href="#i-heart"></use></svg>
+        {% if wishlist_ids %}<span class="cart-badge">{{ wishlist_ids|length }}</span>{% endif %}
+      </a>
+      {% endif %}
+      <a class="icon-btn" href="{% url 'cart:detail' %}" title="Savat" aria-label="Savat">
+        <svg class="ic"><use href="#i-cart"></use></svg>
+        {% if cart and cart|length %}<span class="cart-badge">{{ cart|length }}</span>{% endif %}
+      </a>
+
+      {% if user.is_authenticated %}
+        <a class="navlink" href="{% url 'orders:list' %}">Buyurtmalarim</a>
+        {% if user.is_staff %}<a class="navlink" href="/im-panel-k9r4/" style="opacity:.55" title="Boshqaruv">•</a>{% endif %}
+        <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">{% csrf_token %}<button type="submit" class="btn btn-outline btn-sm">Chiqish</button></form>
+      {% else %}
+        <a class="btn btn-outline btn-sm" href="{% url 'accounts:login' %}">Kirish</a>
+        <a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">Ro'yxatdan o'tish</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="catbar">
+    <div class="container catbar-inner">
+      <a href="{% url 'catalog:product_list' %}" {% if not category %}class="active"{% endif %}>Barchasi</a>
+      {% for c in nav_categories %}
+        <a href="{{ c.get_absolute_url }}" {% if category.slug == c.slug %}class="active"{% endif %}>{{ c.name }}</a>
+      {% endfor %}
+    </div>
+  </div>
+</header>
+
+<div class="trustbar">
+  <div class="container trustbar-inner">
+    <span><svg class="ic"><use href="#i-refresh"></use></svg> Trade-in</span>
+    <span><svg class="ic"><use href="#i-shield"></use></svg> Rasmiy kafolat</span>
+    <span><svg class="ic"><use href="#i-search"></use></svg> Ro'yxatdan o'tgan IMEI</span>
+    <span><svg class="ic"><use href="#i-truck"></use></svg> Toshkent bo'ylab yetkazib berish</span>
+  </div>
+</div>
+
+<main>
+  <div class="container">
+    {% if messages %}
+      <div class="messages">
+        {% for m in messages %}<div class="alert {{ m.tags }}">{{ m }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p class="footer-legal">
+      Narxlar va mavjudlik o'zgarishi mumkin. Mahsulot rasmlari namuna sifatida keltirilgan.
+      Trade-in qiymati qurilma holatiga qarab do'konda aniqlanadi. Kafolat shartlari mahsulot
+      turiga bog'liq — batafsil ma'lumot uchun menejer bilan bog'laning.
+    </p>
+
+    <div class="footer-grid">
+      <div>
+        <h4>Xarid qilish</h4>
+        <div class="flist">
+          <a href="{% url 'catalog:product_list' %}">Barcha mahsulotlar</a>
+          {% for c in nav_categories|slice:":6" %}<a href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+        </div>
+      </div>
+      <div>
+        <h4>Yana</h4>
+        <div class="flist">
+          {% for c in nav_categories|slice:"6:" %}<a href="{{ c.get_absolute_url }}">{{ c.name }}</a>{% endfor %}
+          <a href="{% url 'catalog:product_list' %}?sale=1">Aksiyalar</a>
+        </div>
+      </div>
+      <div>
+        <h4>Hisobingiz</h4>
+        <div class="flist">
+          {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile' %}">Profil</a>
+            <a href="{% url 'orders:list' %}">Buyurtmalarim</a>
+            <a href="{% url 'orders:wishlist' %}">Sevimlilar</a>
+          {% else %}
+            <a href="{% url 'accounts:login' %}">Kirish</a>
+            <a href="{% url 'accounts:register' %}">Ro'yxatdan o'tish</a>
+          {% endif %}
+          <a href="{% url 'cart:detail' %}">Savat</a>
+          <a href="{% url 'orders:compare' %}">Solishtirish</a>
+        </div>
+      </div>
+      <div>
+        <h4>Xizmatlar</h4>
+        <div class="flist">
+          <a href="{% url 'pages:contact' %}">Trade-in</a>
+          <a href="{% url 'pages:contact' %}">Kafolat va servis</a>
+          <a href="{% url 'pages:contact' %}">Yetkazib berish</a>
+          <a href="{{ store.telegram_manager }}" target="_blank" rel="noopener">Menejer bilan aloqa</a>
+        </div>
+      </div>
+      <div>
+        <h4>iMobile haqida</h4>
+        <div class="flist">
+          <a href="{% url 'pages:about' %}">Biz haqimizda</a>
+          <a href="{% url 'pages:about' %}">Manzil</a>
+          <a href="{{ store.instagram }}" target="_blank" rel="noopener">Instagram</a>
+          <a href="{{ store.telegram }}" target="_blank" rel="noopener">Telegram kanal</a>
+          <a href="{{ store.taplink }}" target="_blank" rel="noopener">Barcha havolalar</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-shop">
+      Bizni toping: <a href="{{ store.map }}" target="_blank" rel="noopener">{{ store.address }}</a>.
+      Yoki qo'ng'iroq qiling:{% for phone in store.phones %} <a href="tel:{{ phone }}">{{ phone }}</a>{% endfor %} —
+      {{ store.work_hours }}.
+    </p>
+
+    <div class="footer-bottom">
+      <span>© {% now "Y" %} iMobile. Barcha huquqlar himoyalangan.</span>
+      <div class="foot-social">
+        <a href="{{ store.instagram }}" target="_blank" rel="noopener" class="icon-btn" title="Instagram" aria-label="Instagram"><svg class="ic"><use href="#i-instagram"></use></svg></a>
+        <a href="{{ store.telegram }}" target="_blank" rel="noopener" class="icon-btn" title="Telegram" aria-label="Telegram"><svg class="ic"><use href="#i-telegram"></use></svg></a>
+        <a href="{{ store.map }}" target="_blank" rel="noopener" class="icon-btn" title="Xarita" aria-label="Xarita"><svg class="ic"><use href="#i-pin"></use></svg></a>
+      </div>
+      <span>Toshkent · O'zbekiston</span>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="close">&times;</span>
+  {# src bo'sh qoldirilmaydi — brauzer bo'sh src uchun sahifani qayta so'raydi #}
+  <img id="lightboxImg" alt="">
+</div>
+
+<div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+<script src="{% static 'js/main.js' %}?v=2026080611"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

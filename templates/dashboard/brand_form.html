@@ -1,0 +1,22 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if creating %}Yangi brend{% else %}{{ brand.name }}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <h1>{% if creating %}🏷️ Yangi brend{% else %}✏️ {{ brand.name }}{% endif %}</h1>
+  <a href="{% url 'dashboard:brands' %}" class="btn btn-outline btn-sm">← Orqaga</a>
+</div>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="dash-form-card">
+    <div class="dash-form-grid">
+      <div class="dash-form-group"><label>Nomi</label>{{ form.name }}</div>
+      <div class="dash-form-group"><label>Slug</label>{{ form.slug }}</div>
+      <div class="dash-form-group"><label>Logo</label>{{ form.logo }}</div>
+    </div>
+  </div>
+  <div class="dash-form-actions">
+    <button type="submit" class="btn btn-primary">💾 Saqlash</button>
+  </div>
+</form>
+{% endblock %}

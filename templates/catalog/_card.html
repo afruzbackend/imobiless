@@ -1,0 +1,34 @@
+{% load humanize %}
+<div class="card">
+  <div class="badge">
+    {% if p.has_discount %}<span class="sale">-{{ p.discount_percent }}%</span>{% endif %}
+    {% if p.is_featured %}<span class="new">Yangi</span>{% endif %}
+    {% if not p.in_stock %}<span class="out">Tugagan</span>{% endif %}
+    {% if p.attributes.sketchfab_id %}<span class="d3">3D</span>{% endif %}
+  </div>
+  <a href="#" class="wish-btn" title="Sevimliga qo'shish" aria-label="Sevimli"
+     data-toggle="{% url 'orders:wishlist_toggle' p.id %}"><svg class="ic"><use href="#i-heart"></use></svg></a>
+  <a href="#" class="cmp-btn" title="Solishtirish" aria-label="Solishtirish"
+     data-add="{% url 'orders:compare_add' p.id %}"><svg class="ic"><use href="#i-compare"></use></svg></a>
+  <div class="quick">
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'orders:wishlist_toggle' p.id %}" class="js-wishlist" style="display:inline">
+      {% csrf_token %}
+      <button type="submit" class="heart-btn {% if p.id in wishlist_ids %}on{% endif %}" title="Sevimlilar" aria-label="Sevimlilar"><svg class="ic"><use href="#i-heart"></use></svg></button>
+    </form>
+    {% endif %}
+  </div>
+  {# Rasm bo'sh bo'lmaydi: yuklangan rasm yoki kategoriya chizmasi (onerror fallback). #}
+  <a href="{{ p.get_absolute_url }}" class="thumb{% if not p.primary_image %} thumb-art{% endif %}">
+    <img src="{{ p.display_image }}" alt="{{ p.title }}" loading="lazy"
+         onerror="this.onerror=null;this.src='{{ p.category.placeholder_image }}';this.parentNode.classList.add('thumb-art')">
+  </a>
+  <div class="body">
+    <span class="cat">{{ p.category.name }}{% if p.brand %} · {{ p.brand.name }}{% endif %}</span>
+    <a href="{{ p.get_absolute_url }}" class="title">{{ p.title }}</a>
+    <div class="price">
+      <span class="now">{{ p.final_price|floatformat:0|intcomma }}</span><span class="som">so'm</span>
+      {% if p.has_discount %}<span class="old">{{ p.price|floatformat:0|intcomma }}</span>{% endif %}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,306 @@
+{% extends "dashboard/base.html" %}
+{% load dash_tags %}
+{% block title %}{% if creating %}Yangi mahsulot{% else %}{{ product.title }}{% endif %}{% endblock %}
+
+{% block content %}
+{% include '_loader.html' with fullscreen=1 hidden=1 id="bgLoader" txt="Rasm foni tozalanmoqda" sub="Biroz kuting :)" %}
+
+<div class="dash-page-head">
+  <h1>{% if creating %}📦 Yangi mahsulot{% else %}✏️ {{ product.title|truncatechars:40 }}{% endif %}</h1>
+  <a href="{% url 'dashboard:products' %}" class="btn btn-outline btn-sm">← Orqaga</a>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  {% if form.errors %}
+  <div class="alert error" style="margin-bottom:16px">
+    {% for field, errors in form.errors.items %}
+      {% for e in errors %}<div>{{ field }}: {{ e }}</div>{% endfor %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="dash-form-card">
+    <h3>Asosiy ma'lumot</h3>
+    <div class="dash-form-grid">
+      <div class="dash-form-group">
+        <label>Kategoriya</label>
+        {{ form.category }}
+      </div>
+      <div class="dash-form-group">
+        <label>Brend</label>
+        {{ form.brand }}
+      </div>
+      <div class="dash-form-group full">
+        <label>Nomi</label>
+        {{ form.title }}
+      </div>
+      <div class="dash-form-group">
+        <label>Slug <small style="color:var(--text-muted);font-weight:400">(URL manzili — ixtiyoriy)</small></label>
+        {{ form.slug }}
+        <small style="color:var(--text-muted);font-size:12px">URL'da ko'rinadi: <code>/mahsulot/<span id="slugPreview" style="color:var(--accent)">avtomatik-yaratiladi</span>/</code></small>
+      </div>
+      <div class="dash-form-group">
+        <label>Rangi</label>
+        {{ form.color }}
+      </div>
+      <div class="dash-form-group full">
+        <label>Tavsifi</label>
+        {{ form.description }}
+      </div>
+
+      <div class="dash-form-group full">
+        <label>🖼️ Rasm URL (Google Images / Apple CDN)</label>
+        {{ form.image_url }}
+        <small style="color:var(--text-muted);font-size:12px">Rasm URL'ini kiriting yoki pastda fayl yuklang. URL bo'lsa oldindan ko'rinish chiqadi.</small>
+        <div id="imgPreview" style="margin-top:10px;display:none">
+          <img src="" alt="Rasm ko'rinishi" style="max-width:200px;max-height:200px;border-radius:12px;border:1px solid var(--border);background:#fff;padding:6px" onerror="this.style.display='none'">
+        </div>
+      </div>
+
+      <div class="dash-form-group full">
+        <label>🎮 Sketchfab 3D model ID (ixtiyoriy)</label>
+        {{ form.sketchfab_id }}
+        <small style="color:var(--text-muted);font-size:12px">
+          Sketchfab.com'dan model URL'idan ID'ni oling. Masalan:
+          <code>https://sketchfab.com/3d-models/iphone-14-<b>adc4ea80bf314a14b8addcb687e6506a</b></code>
+          — bo'yalgan qismini kiriting.
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kategoriyaga xos maydonlar -->
+  {% if form.attr_keys %}
+  <div class="dash-form-card" id="attrSection">
+    <h3>📋 Xususiyatlar</h3>
+    <div class="dash-form-grid">
+      {% for fname, key in form.attr_keys %}
+      <div class="dash-form-group">
+        <label>{{ form|get_field_label:fname }}</label>
+        {{ form|get_field:fname }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="dash-form-card">
+    <h3>💰 Narx va holat</h3>
+    <div class="dash-form-grid">
+      <div class="dash-form-group">
+        <label>Narxi (so'm)</label>
+        {{ form.price }}
+      </div>
+      <div class="dash-form-group">
+        <label>Chegirma narxi <span id="discPctBadge" style="color:var(--brand-red);font-weight:700;margin-left:6px"></span></label>
+        {{ form.discount_price }}
+        <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline btn-sm disc-pct" data-pct="5">-5%</button>
+          <button type="button" class="btn btn-outline btn-sm disc-pct" data-pct="10">-10%</button>
+          <button type="button" class="btn btn-outline btn-sm disc-pct" data-pct="15">-15%</button>
+          <button type="button" class="btn btn-outline btn-sm disc-pct" data-pct="20">-20%</button>
+          <button type="button" class="btn btn-outline btn-sm disc-pct" data-pct="0" style="color:var(--muted)">×</button>
+        </div>
+      </div>
+      <div class="dash-form-group">
+        <label>Holati</label>
+        {{ form.condition }}
+      </div>
+      <div class="dash-form-group">
+        <label>Telefon</label>
+        {{ form.phone }}
+      </div>
+      <div class="dash-form-group full">
+        <label>Lokatsiya</label>
+        {{ form.location }}
+      </div>
+      <div class="dash-form-group full">
+        <label>Kamchiligi</label>
+        {{ form.defects }}
+      </div>
+      <div class="dash-check"><label>{{ form.in_stock }} Sotuvda bor</label></div>
+      <div class="dash-check"><label>{{ form.installment }} Nasiyaga beriladi</label></div>
+      <div class="dash-check"><label>{{ form.box_included }} Karobkasi bor</label></div>
+      <div class="dash-check"><label>{{ form.is_active }} Faol</label></div>
+      <div class="dash-check"><label>{{ form.is_featured }} Tavsiya etilgan</label></div>
+      <div class="dash-check"><label>{{ form.is_bestseller }} Ko'p sotilgan</label></div>
+    </div>
+  </div>
+
+  <div class="dash-form-card">
+    <h3>🖼️ Rasmlar</h3>
+    {{ formset.management_form }}
+    <div class="dash-images-grid">
+      {% for img_form in formset %}
+      <div class="dash-img-item">
+        {% if img_form.instance.pk and img_form.instance.image %}
+          <img src="{{ img_form.instance.image.url }}" alt="">
+        {% endif %}
+        {{ img_form.id }}
+        <div class="dash-form-group">{{ img_form.image }}</div>
+        <div class="dash-check">
+          <label>{{ img_form.remove_bg }} Orqa fonni avtomatik olib tashlash</label>
+        </div>
+        <div class="dash-form-group"><label>Izoh</label>{{ img_form.alt }}</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="dash-form-group"><label>Tartib</label>{{ img_form.order }}</div>
+          {% if img_form.instance.pk %}
+          <div class="dash-check"><label>{{ img_form.DELETE }} O'chirish</label></div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="dash-hint">
+      Rasm yuklanganda orqa fon avtomatik olib tashlanadi va shaffof PNG saqlanadi.
+      Bir rasmga 5-10 sekund ketadi — shu vaqtda kutish oynasi chiqadi.
+      Asl nusxa saqlanib qoladi.
+    </p>
+  </div>
+
+  <div class="dash-form-actions">
+    <button type="submit" class="btn btn-primary">💾 Saqlash</button>
+    {% if not creating %}
+    <a href="{% url 'catalog:product' product.slug %}" target="_blank" class="btn btn-outline">👁️ Saytda ko'rish</a>
+    {% endif %}
+  </div>
+</form>
+
+{% if not creating %}
+<form method="post" action="{% url 'dashboard:product_delete' product.pk %}" style="margin-top:40px;padding-top:20px;border-top:1px solid var(--border)">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-outline btn-sm" style="color:#ef4444;border-color:#ef4444"
+    onclick="return confirm('Haqiqatan o\'chirmoqchimisiz?')">🗑️ O'chirish (nofaol qilish)</button>
+</form>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── Rasm yuklanayotganda kutish ekrani ──
+// rembg serverda ishlaydi (1 rasmga ~5-10 sek), shu vaqtda logo bilan overlay turadi.
+(function () {
+  const loader = document.getElementById('bgLoader');
+  const form = document.querySelector('form[enctype="multipart/form-data"]');
+  if (!loader || !form) return;
+
+  form.addEventListener('submit', function (e) {
+    // Faqat kategoriya almashtirish uchun qayta yuklashda ko'rsatmaymiz
+    if (form.querySelector('input[name="_reload"]')) return;
+
+    const files = form.querySelectorAll('input[type="file"].js-bg-file');
+    let count = 0;
+    files.forEach(function (inp, i) {
+      if (!inp.files || !inp.files.length) return;
+      // Shu rasm uchun "fonni olib tashlash" belgilanganmi?
+      const item = inp.closest('.dash-img-item');
+      const chk = item ? item.querySelector('input[type="checkbox"][name$="-remove_bg"]') : null;
+      if (!chk || chk.checked) count++;
+    });
+    if (!count) return;
+
+    const sub = loader.querySelector('.brand-loader-sub');
+    if (sub) {
+      sub.textContent = count === 1
+        ? 'Biroz kuting — 1 ta rasm'
+        : `Biroz kuting — ${count} ta rasm`;
+    }
+    loader.hidden = false;
+  });
+})();
+
+// Kategoriya o'zgarganda sahifani qayta yuklash (dinamik maydonlar uchun)
+const catSel = document.getElementById('id_category');
+if (catSel) {
+  catSel.addEventListener('change', function() {
+    const form = this.closest('form');
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden'; hidden.name = '_reload'; hidden.value = '1';
+    form.appendChild(hidden);
+    form.submit();
+  });
+}
+
+// ── Rasm URL live preview ──
+const imgUrl = document.getElementById('id_image_url');
+const imgPreview = document.getElementById('imgPreview');
+const imgPreviewImg = imgPreview?.querySelector('img');
+function renderImgPreview() {
+  const v = (imgUrl?.value || '').trim();
+  if (!v || !imgPreview) { imgPreview.style.display = 'none'; return; }
+  imgPreviewImg.style.display = 'block';
+  imgPreviewImg.src = v;
+  imgPreview.style.display = 'block';
+}
+if (imgUrl) {
+  imgUrl.addEventListener('input', renderImgPreview);
+  renderImgPreview();
+}
+
+// ── Chegirma foizi tugmalari (avtomatik hisoblash) ──
+const priceEl = document.getElementById('id_price');
+const discEl = document.getElementById('id_discount_price');
+const discBadge = document.getElementById('discPctBadge');
+function updateDiscBadge() {
+  if (!priceEl || !discEl || !discBadge) return;
+  const p = parseFloat(priceEl.value) || 0;
+  const d = parseFloat(discEl.value) || 0;
+  if (p > 0 && d > 0 && d < p) {
+    const pct = Math.round((1 - d / p) * 100);
+    discBadge.textContent = `−${pct}%`;
+  } else discBadge.textContent = '';
+}
+document.querySelectorAll('.disc-pct').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const pct = +btn.dataset.pct;
+    const p = parseFloat(priceEl?.value) || 0;
+    if (!p) { alert("Avval narxni kiriting"); return; }
+    if (pct === 0) discEl.value = '';
+    else discEl.value = Math.round(p * (1 - pct / 100));
+    updateDiscBadge();
+  });
+});
+priceEl?.addEventListener('input', updateDiscBadge);
+discEl?.addEventListener('input', updateDiscBadge);
+updateDiscBadge();
+
+// ── Slug auto-generate from title ──
+function slugify(s) {
+  const map = {'ʻ':'','ʼ':'','\'':'','"':'','‘':'','’':'','“':'','”':'',
+               'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'j','з':'z',
+               'и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r',
+               'с':'s','т':'t','у':'u','ф':'f','х':'x','ц':'ts','ч':'ch','ш':'sh',
+               'щ':'sh','ъ':'','ы':'i','ь':'','э':'e','ю':'yu','я':'ya',
+               'ў':'o','қ':'q','ғ':'g','ҳ':'h'};
+  return s.toLowerCase().split('').map(c => map[c] ?? c).join('')
+    .replace(/[^a-z0-9\s-]/g, '').trim()
+    .replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 100);
+}
+const titleEl = document.getElementById('id_title');
+const slugEl = document.getElementById('id_slug');
+const slugPreview = document.getElementById('slugPreview');
+let slugTouched = slugEl && slugEl.value.trim().length > 0;
+slugEl?.addEventListener('input', () => { slugTouched = true; if (slugPreview) slugPreview.textContent = slugEl.value || 'avtomatik-yaratiladi'; });
+titleEl?.addEventListener('input', () => {
+  const s = slugify(titleEl.value);
+  if (!slugTouched && slugEl) slugEl.value = s;
+  if (slugPreview) slugPreview.textContent = (slugEl?.value || s) || 'avtomatik-yaratiladi';
+});
+if (slugPreview && slugEl) slugPreview.textContent = slugEl.value || 'avtomatik-yaratiladi';
+
+// ── Battery input: max 3 digits (0-100) ──
+document.querySelectorAll('input[name^="attr__battery"], input[name="battery"]').forEach(inp => {
+  inp.setAttribute('maxlength', '3');
+  inp.setAttribute('inputmode', 'numeric');
+  inp.addEventListener('input', () => {
+    let v = inp.value.replace(/\D/g, '').slice(0, 3);
+    let n = parseInt(v, 10);
+    if (!isNaN(n) && n > 100) v = '100';
+    inp.value = v;
+  });
+});
+</script>
+{% endblock %}

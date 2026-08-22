@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}500 — Server xatosi | iMobile{% endblock %}
+{% block content %}
+<section class="err-page">
+  <div class="err-inner">
+    <div class="code">500</div>
+    <h1><span class="bracket-lg"></span>Serverda xatolik</h1>
+    <p>Kechirasiz, biror narsa noto'g'ri ketdi. Biz uni tuzatyapmiz — birozdan keyin urunib ko'ring.</p>
+    <div class="btns">
+      <a href="{% url 'pages:home' %}" class="btn btn-primary btn-lg btn-magnetic">Bosh sahifa</a>
+      <a href="{% url 'pages:contact' %}" class="btn btn-outline btn-lg">Aloqaga chiqish</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

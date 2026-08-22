@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Buyurtma qabul qilindi — iMobile{% endblock %}
+{% block content %}
+<div class="auth-wrap" style="max-width:480px;text-align:center">
+  <div class="success-mark"><svg class="ic"><use href="#i-check-circle"></use></svg></div>
+  <h1>Rahmat!</h1>
+  <p class="sub">Buyurtma #{{ order.id }} qabul qilindi.{% if order.is_paid %} To'lov: {{ order.get_payment_method_display }} (demo).{% endif %}</p>
+  <table class="spec" style="text-align:left">
+    {% for it in order.items.all %}
+    <tr><td>{{ it.title }} × {{ it.qty }}</td><td>{{ it.total|floatformat:0|intcomma }} so'm</td></tr>
+    {% endfor %}
+    <tr><td><b>Jami</b></td><td><b>{{ order.total|floatformat:0|intcomma }} so'm</b></td></tr>
+  </table>
+  <p class="muted" style="font-size:13px">Tez orada operator siz bilan bog'lanadi: {{ order.phone }}</p>
+  <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+    <a href="{% url 'orders:list' %}" class="btn btn-primary">Buyurtmalarim</a>
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-outline">Xaridni davom ettirish</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "dashboard/base.html" %}
+{% load humanize %}
+{% load static %}
+{% block title %}Mahsulotlar{% endblock %}
+
+{% block content %}
+<div class="dash-page-head">
+  <h1>📦 Mahsulotlar</h1>
+  <a href="{% url 'dashboard:product_create' %}" class="btn btn-primary">+ Yangi mahsulot</a>
+</div>
+
+<form class="dash-filters" method="get">
+  <input type="text" name="q" value="{{ search }}" placeholder="Qidirish...">
+  <select name="cat" onchange="this.form.submit()">
+    <option value="">Barcha kategoriyalar</option>
+    {% for c in categories %}
+    <option value="{{ c.slug }}" {% if request.GET.cat == c.slug %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="stock" onchange="this.form.submit()">
+    <option value="">Barchasi</option>
+    <option value="1" {% if request.GET.stock == '1' %}selected{% endif %}>Sotuvda bor</option>
+    <option value="0" {% if request.GET.stock == '0' %}selected{% endif %}>Sotuvda yo'q</option>
+  </select>
+  <button type="submit" class="btn btn-outline btn-sm">Filtr</button>
+</form>
+
+<div class="dash-table-wrap">
+  <table class="dash-table">
+    <thead>
+      <tr>
+        <th>Rasm</th><th>Nomi</th><th>Kategoriya</th><th>Narxi</th>
+        <th>Holat</th><th>Faol</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for p in page_obj %}
+    <tr>
+      <td>
+        <img src="{% if p.primary_image %}{{ p.primary_image }}{% else %}{% static 'img/nobg/iphone15promax.png' %}{% endif %}"
+             class="thumb" alt="{{ p.title }}"
+             onerror="this.onerror=null;this.src='{% static 'img/nobg/iphone15promax.png' %}'">
+      </td>
+      <td><a href="{% url 'dashboard:product_edit' p.pk %}"><strong>{{ p.title|truncatechars:40 }}</strong></a></td>
+      <td>{{ p.category.name }}</td>
+      <td>
+        {% if p.has_discount %}
+          <del style="color:var(--text-muted)">{{ p.price|intcomma }}</del><br>
+          <strong>{{ p.discount_price|intcomma }}</strong>
+        {% else %}
+          {{ p.price|intcomma }}
+        {% endif %}
+      </td>
+      <td>
+        {% if p.in_stock %}<span class="status status-done">Bor</span>
+        {% else %}<span class="status status-canceled">Yo'q</span>{% endif %}
+      </td>
+      <td>{% if p.is_active %}✅{% else %}❌{% endif %}</td>
+      <td>
+        <a href="{% url 'dashboard:product_edit' p.pk %}" class="btn btn-outline btn-sm">✏️</a>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">Mahsulot topilmadi</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<div class="dash-pagination">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ search }}&cat={{ request.GET.cat }}&stock={{ request.GET.stock }}">←</a>{% endif %}
+  {% for num in page_obj.paginator.page_range %}
+    {% if page_obj.number == num %}
+      <span class="current">{{ num }}</span>
+    {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+      <a href="?page={{ num }}&q={{ search }}&cat={{ request.GET.cat }}&stock={{ request.GET.stock }}">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ search }}&cat={{ request.GET.cat }}&stock={{ request.GET.stock }}">→</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

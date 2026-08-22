@@ -1,0 +1,27 @@
+{% load static %}
+{% comment %}
+Brend kutish ekrani — logo + progress + matn.
+
+Parametrlar (barchasi ixtiyoriy):
+  fullscreen  — butun ekranni qoplaydi (aks holda ota elementni)
+  id          — DOM id (JS orqali ko'rsatish uchun)
+  hidden      — boshida yashirin turadi
+  server_side — main.js loader'ni qayta yaratmasligi uchun belgi
+  txt / sub   — asosiy va qo'shimcha matn
+
+Diqqat: Django'da {# ... #} faqat bitta qatorlik izoh. Ko'p qatorli izoh uchun
+shu {% templatetag openblock %} comment {% templatetag closeblock %} ishlatiladi,
+aks holda ichidagi teglar bajarilib ketadi.
+{% endcomment %}
+<div class="brand-loader{% if fullscreen %} fullscreen{% endif %}"
+     {% if id %}id="{{ id }}"{% endif %}
+     {% if hidden %}hidden{% endif %}
+     {% if server_side %}data-server-side="1"{% endif %}
+     role="status" aria-live="polite">
+  <div class="brand-loader-inner">
+    <div class="brand-loader-logo"><img src="{% static 'img/logo.svg' %}?v=2" alt="iMobile"></div>
+    <div class="brand-loader-bar"><span></span></div>
+    <div class="brand-loader-txt">{{ txt|default:"Yuklanmoqda" }}</div>
+    <div class="brand-loader-sub">{{ sub|default:"Biroz kuting :)" }}</div>
+  </div>
+</div>
