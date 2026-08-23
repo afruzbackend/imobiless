@@ -1,4 +1,4 @@
-# iMobile.uz
+# telefon.uzb
 
 Gadjet do'koni uchun internet-do'kon: Apple, Dyson, PlayStation, Ray-Ban Meta, Whoop,
 atirlar va kameralar. Django 5 + DRF asosida.
@@ -115,7 +115,7 @@ Hozircha **demo rejim** (`PAYMENT_MODE=demo`): haqiqiy pul yechilmaydi, buyurtma
 
 ```
 DB_ENGINE=postgresql
-DB_NAME=imobile
+DB_NAME=telefon_uzb
 DB_USER=postgres
 DB_PASSWORD=...
 DB_HOST=127.0.0.1
